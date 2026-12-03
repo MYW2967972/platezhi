@@ -187,6 +187,7 @@ async function renderDay(){
    if(/\.pdf$/i.test(it.receipt_path))c.append(el('a',{href:u,target:'_blank',rel:'noopener',textContent:'Открыть квитанцию (PDF)'}));
    else c.append(el('img',{src:u,alt:'Квитанция',onclick:()=>{$('vi').src=u;$('vw').showModal()}}));
   }
+  if(it.receipt_path&&(me.role==='admin'||(it.user_id===me.id&&me.role==='employee')))c.append(el('button',{className:'g',style:'margin-top:8px',textContent:'Удалить файл',onclick:()=>delFile(it)}));
   l.append(c);
  });
 }
@@ -195,6 +196,14 @@ async function del(it){
  if(it.receipt_path)await sb.storage.from(BK).remove([it.receipt_path]);
  const r=await sb.from('payments').delete().eq('id',it.id);
  if(r.error){alert(r.error.message);return}
+ await load();
+}
+async function delFile(it){
+ if(!confirm('Удалить прикреплённый файл? Сам платёж останется.'))return;
+ const u=await sb.from('payments').update({receipt_path:null}).eq('id',it.id).select('id');
+ if(u.error||!u.data||!u.data.length){alert('Не удалось удалить файл: '+(u.error?u.error.message:'нет прав. Выполните обновлённый SQL (раздел 7).'));return}
+ const r=await sb.storage.from(BK).remove([it.receipt_path]);
+ if(r.error)console.warn(r.error);
  await load();
 }
 $('pv').onclick=()=>{cur.setMonth(cur.getMonth()-1);load()};
