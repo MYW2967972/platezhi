@@ -128,7 +128,8 @@ async function start(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session){show('login');return}
  const {data,error}=await sb.from('profiles').select('id,email,role').eq('id',session.user.id).maybeSingle();
- if(error||!data){await sb.auth.signOut();$('lerr').textContent='Профиль не найден. Обратитесь к администратору.';show('login');return}
+ if(error){$('lerr').textContent='Нет связи с сервером. Включите VPN или проверьте интернет и обновите страницу. Вход сохранён.';show('login');return}
+ if(!data){await sb.auth.signOut();$('lerr').textContent='Профиль не найден. Обратитесь к администратору.';show('login');return}
  me=data;names={};
  if(staff()){
   const r=await sb.from('profiles').select('id,email');
